@@ -9,9 +9,9 @@ Use this method if you want to host your static website on a virtual machine (EC
 3. Name your instance (e.g., `static-website-ec2`).
 4. Choose an Amazon Machine Image (AMI):
 
-- Select **Amazon Linux 2** or **Ubuntu 22.04 LTS**.
+- Select **Ubuntu 22.04 LTS**.
 
-5. Choose an instance type (e.g., `t2.micro` for free tier).
+5. Choose an instance type (e.g., `t3.small` for free tier).
 6. Create a new key pair or use an existing one (download the `.pem` file and keep it safe).
 7. In **Network settings**, allow SSH (port 22) and HTTP (port 80) inbound.
 8. Launch the instance.
@@ -28,15 +28,6 @@ ssh -i /path/to/your-key.pem ubuntu@<EC2_PUBLIC_IP>
 ```
 
 ### 3. Install Nginx Web Server
-
-For Amazon Linux 2:
-
-```bash
-sudo yum update -y
-sudo amazon-linux-extras install nginx1 -y
-sudo systemctl start nginx
-sudo systemctl enable nginx
-```
 
 For Ubuntu:
 
@@ -55,22 +46,29 @@ On your local machine, use `scp` to copy files to the EC2 instance:
 scp -i /path/to/your-key.pem index.html styles.css script.js ec2-user@<EC2_PUBLIC_IP>:/tmp/
 # or for Ubuntu:
 scp -i /path/to/your-key.pem index.html styles.css script.js ubuntu@<EC2_PUBLIC_IP>:/tmp/
+
+```
+
+or clone the repo in VM
+
+```bash
+git clone <repo link>
 ```
 
 Then, on the EC2 instance:
 
 ```bash
-sudo mv /tmp/index.html /usr/share/nginx/html/
-sudo mv /tmp/styles.css /usr/share/nginx/html/
-sudo mv /tmp/script.js /usr/share/nginx/html/
+# Ubuntu Nginx default web root
+sudo cp ~/CC-Static_web_Deployement/index.html /var/www/html/
+sudo cp ~/CC-Static_web_Deployement/styles.css /var/www/html/
+sudo cp ~/CC-Static_web_Deployement/script.js /var/www/html/
+sudo systemctl reload nginx
 ```
 
-### 5. Adjust Permissions (if needed)
+### 5. Adjust Permissions
 
 ```bash
-sudo chown nginx:nginx /usr/share/nginx/html/*
-# or for Ubuntu:
-sudo chown www-data:www-data /usr/share/nginx/html/*
+sudo chown www-data:www-data /var/www/html/*
 ```
 
 ### 6. Test Your Website
